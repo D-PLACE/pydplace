@@ -17,4 +17,4 @@ def run(args):  # pragma: no cover
             args.repos,
             args.glottolog,
             str(datetime.date.today().year),
-            "Glottolog {0}".format(args.glottolog_version))
+            f"Glottolog {args.glottolog_version}")

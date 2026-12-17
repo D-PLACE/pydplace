@@ -18,6 +18,6 @@ def run(args):  # pragma: no cover
 
     def add_lgcode(e):
         if e.key in refs:
-            e.fields['lgcode'] = ', '.join('{0} [{1}]'.format(*soc) for soc in sorted(refs[e.key]))
+            e.fields['lgcode'] = ', '.join(f'{name} [{gc}]' for name, gc in sorted(refs[e.key]))
 
     args.repos.sources.visit(add_lgcode)

@@ -1,50 +1,45 @@
 
 # Releasing pydplace
 
-- Change version to the new version number in
-  - ``setup.cfg``
-  - ``src/pydplace/__init__.py``
+- Change version to the new version number in `pyproject.toml`
 
-- Do platform test via ``tox``:
-```shell
-tox -r
-```
+- Do platform test:
+  ```shell
+  tox -r
+  ```
 
-- Make sure ``flake8`` passes (configuration in ``setup.cfg``):
-```shell
-flake8 src/
-```
+- Make sure `ruff` passes:
+  ```shell
+  ruff check src/
+  ```
   
 - Commit your change of the version number:
-```shell
-git commit -a -m "release <VERSION>"
-```
+  ```shell
+  git commit -a -m "release <VERSION>"
+  ```
 
 - Create a release tag:
-```shell
-git tag -a v<VERSION> -m "<VERSION> release"
-```
+  ```shell
+  git tag -a v<VERSION> -m "<VERSION> release"
+  ```
 
 - Release to PyPI:
-```shell
-rm dist/*
-python setup.py clean --all
-python -m build -n
-twine upload dist/*
-```
+  ```shell
+  rm dist/*
+  python -m build -n
+  twine upload dist/*
+  ```
 
 - Push to GitHub:
-```shell
-git push origin
-git push --tags origin
-```
+  ```shell
+  git push origin
+  git push --tags origin
+  ```
 
-- Increment the version number and append `.dev0` to start the new development cycle:
-  - `src/pydplace/__init__.py`
-  - `setup.cfg`
+- Increment the version number and append `.dev0` to start the new development cycle in `pyproject.toml`
 
 - Commit/push the version change:
-```shell
-git commit -a -m "bump version for development"
-git push origin
-```
+  ```shell
+  git commit -a -m "bump version for development"
+  git push origin
+  ```

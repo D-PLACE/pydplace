@@ -1,3 +1,118 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=81.0"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "pydplace"
+version = "3.2.2.dev0"
+description = "A cldfbench plugin to curate D-PLACE datasets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Robert Forkel", email = "dlce.rdm@eva.mpg.de"}
+]
+keywords = ["cldfbench", "cldf"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "cldfbench",
+    "clldutils>=3.5.0",
+    "csvw>=1.6",
+    "pyglottolog>=3.0",
+    "pycldf>=1.14",
+    "fiona",
+    "shapely",
+]
+
+[project.urls]
+Homepage = "https://github.com/D-PLACE/pydplace"
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "wheel",
+    "build",
+    "twine",
+    "tox",
+]
+test = [
+    "pytest>=5",
+    "pytest-mock",
+    "pytest-cov",
+    "coverage>=4.2",
+]
+
+[project.scripts]
+dplace = "pydplace.__main__:main"
+
+[project.entry-points."cldfbench.scaffold"]
+dplace_dataset = "pydplace.scaffold:DatasetTemplate"
+
+[tool.setuptools]
+zip-safe = false
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pydplace = [
+    "dataset_template/**/*",
+    "*.json",
+    "*.geojson",
+]
+
+[tool.ruff]
+line-length = 100
+exclude = ["src/pydplace/dataset_template"]
+
+[tool.ruff.lint]
+# E/F match default Flake8; D enables pydocstyle checks (since you ignored specific D rules)
+select = ["UP", "N", "C90", "PL", "E", "F"]
+ignore = [
+    "PLW2901",
+    "PLR2004",
+    "N805", # SQLA's declared_attr convention.
+    "C901",
+]
+
+[tool.pytest.ini_options]
+minversion = "5.0"
+testpaths = ["tests"]
+addopts = [
+    "--cov",
+]
+filterwarnings = [
+]
+
+[tool.coverage.run]
+source = [
+    "pydplace",
+    "tests",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.tox]
+requires = ["tox>=4.19"]
+env_list = ["py311", "py312", "py313", "py314", "py315"]
+skip_missing_interpreters = true
+
+[tool.tox.env_run_base]
+extras = ["test"]
+commands = [["pytest", { replace = "posargs", default = [], extend = true }]]
+package = "wheel"

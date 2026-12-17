@@ -1,8 +1,10 @@
 import re
 import pathlib
 
+from pycldf import Dataset as CLDFDataset
 from pycldf.sources import Sources
-from cldfbench import Dataset as BaseDataset, CLDFSpec
+from cldfbench import Dataset as BaseDataset, CLDFSpec, CLDFWriter
+from cldfbench.datadir import DataDir
 from clldutils import jsonlib
 from clldutils.markup import add_markdown_text
 
@@ -12,17 +14,17 @@ from .geo import Regions
 XD_IDS = pathlib.Path(__file__).parent / 'cross_dataset_ids.json'
 
 
-def hraf_id(name_and_id):
+def hraf_id(name_and_id: str) -> str | None:
     match = re.search(r'\((?P<id>[A-Z]+[0-9]+)(/[A-Z0-9]+)?\)', name_and_id)
     if match:
         return match.group('id')
 
 
-def valid_id(s):
+def valid_id(s: str) -> str:
     return s.replace('.', '_')
 
 
-def add_data(raw_dir, writer):
+def add_data(raw_dir: DataDir, writer: CLDFWriter):
     continuous = set()
     for row in raw_dir.read_csv('variables.csv', dicts=True):
         writer.objects['ParameterTable'].append(dict(
@@ -66,7 +68,7 @@ def add_data(raw_dir, writer):
                 refs.add(src)
             r = src
             if pages:
-                r += '[{}]'.format(pages)
+                r += f'[{pages}]'
             if r not in ref:
                 ref.append(r)
         val = codes.get((row['var_id'], row['code']), row['code'])
@@ -75,7 +77,7 @@ def add_data(raw_dir, writer):
         writer.objects['ValueTable'].append(dict(
             ID=str(i + 1),
             Var_ID=valid_id(row['var_id']),
-            Code_ID='{}-{}'.format(valid_id(row['var_id']), row['code'].replace('.', ''))
+            Code_ID=f"{valid_id(row['var_id'])}-{row['code'].replace('.', '')}"
             if (row['var_id'], row['code']) in codes else None,
             Soc_ID=row['soc_id'],
             Value=val,
@@ -88,7 +90,7 @@ def add_data(raw_dir, writer):
         ))
 
 
-def data_schema(cldf, with_codes=True):
+def data_schema(cldf: CLDFDataset, with_codes: bool = True):
     cldf.add_columns(
         'ValueTable',
         {
@@ -175,7 +177,7 @@ class WithPrefix:
     def with_prefix(cls, s):
         id_ = getattr(cls, 'id', None)
         assert id_
-        return '{}{}'.format(id_.split('-')[-1].upper(), s)
+        return f"{id_.split('-')[-1].upper()}{s}"
 
 
 class DatasetWithSocieties(BaseDataset, WithPrefix):
@@ -274,7 +276,7 @@ class DatasetWithSocieties(BaseDataset, WithPrefix):
              "language that differs from that of their neighbors. However, in some cases multiple "
              "societies share a language.")
 
-    def add_society(self, writer, **props):
+    def add_society(self, writer: CLDFWriter, **props):
         """
         Enrich and add the data of a society for the CLDF dataset.
 
@@ -319,9 +321,9 @@ class DatasetWithSocieties(BaseDataset, WithPrefix):
         self.local_makecldf(args)
 
     def cmd_readme(self, args):
-        print('gh repo edit --description "{}" --add-topic "ethnology"'.format(self.metadata.title))
+        print(f'gh repo edit --description "{self.metadata.title}" --add-topic "ethnology"')
         if self.metadata.url:  # pragma: no cover
-            print('gh repo edit --homepage "{}"'.format(self.metadata.url))
+            print(f'gh repo edit --homepage "{self.metadata.url}"')
         return add_markdown_text(
             super().cmd_readme(args), "\n\n![](map.png)\n\n", section='Description')
 
@@ -344,7 +346,7 @@ class DatasetWithoutSocieties(BaseDataset, WithPrefix):
         args.writer.cldf.properties['dc:references'] = self.__society_sets__
 
     def cmd_readme(self, args):
-        print('gh repo edit --description "{}" --add-topic "ethnology"'.format(self.metadata.title))
+        print(f'gh repo edit --description "{self.metadata.title}" --add-topic "ethnology"')
         if self.metadata.url:  # pragma: no cover
-            print('gh repo edit --homepage "{}"'.format(self.metadata.url))
+            print(f'gh repo edit --homepage "{self.metadata.url}"')
         return super().cmd_readme(args)

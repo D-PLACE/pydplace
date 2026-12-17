@@ -28,11 +28,9 @@ def write_tree(tree, fname, taxa_in_dplace, societies_by_glottocode):  # pragma:
         fname.mkdir()
     tree.prune([str(n) for n in taxa_in_dplace])
 
-    with fname.joinpath('summary.trees').open('w', encoding="utf-8") as handle:
-        handle.write(NEXUS_TEMPLATE.format(
-            tree.name if tree.name else 'UNTITLED',
-            tree.write(format=1)
-        ))
+    fname.joinpath('summary.trees').write_text(
+        NEXUS_TEMPLATE.format(tree.name if tree.name else 'UNTITLED', tree.write(format=1)),
+        encoding='utf8')
 
     with UnicodeWriter(fname.joinpath('taxa.csv')) as writer:
         writer.writerow(['taxon', 'glottocode', 'xd_ids', 'soc_ids'])
@@ -47,7 +45,7 @@ def write_tree(tree, fname, taxa_in_dplace, societies_by_glottocode):  # pragma:
     return tree
 
 
-def trees(societies_by_glottocode, langs, outdir, year, title):  # pragma: no cover
+def trees(societies_by_glottocode, langs, outdir, year, title):  # pragma: no cover  # noqa: C901
     label_pattern = re.compile(r"'[^\[]+\[([a-z0-9]{4}[0-9]{4})[^']*'")
 
     def rename(n):
@@ -79,19 +77,19 @@ def trees(societies_by_glottocode, langs, outdir, year, title):  # pragma: no co
             continue  # pragma: no cover
 
         tree = None  # Tree("({0});".format(node.newick), format=3)
-        tree.name = 'glottolog_{0}'.format(family.id)
+        tree.name = f'glottolog_{family.id}'
         if family.level.name == 'family':
             tree = write_tree(tree, outdir / tree.name, taxa_in_dplace, societies_by_glottocode)
             glottocodes_in_global_tree = glottocodes_in_global_tree.union(
                 set(n.name for n in tree.traverse()))
             index[tree.name] = dict(
                 id=tree.name,
-                name='{0} ({1})'.format(family.name, title),
-                author='{0} ({1})'.format(title, family.name),
+                name=f'{family.name} ({title})',
+                author=f'{title} ({family.name})',
                 year=year,
                 scaling='',
                 reference=None,
-                url='https://glottolog.org/resource/languoid/id/{}'.format(family.id))
+                url=f'https://glottolog.org/resource/languoid/id/{family.id}')
         else:
             glottocodes_in_global_tree = glottocodes_in_global_tree.union(taxa_in_tree)
         glob.add_child(tree)
@@ -104,7 +102,7 @@ def trees(societies_by_glottocode, langs, outdir, year, title):  # pragma: no co
         societies_by_glottocode)
     index[glob.name] = dict(
         id=glob.name,
-        name='Global Classification ({0})'.format(title),
+        name=f'Global Classification ({title})',
         author=title,
         year=year,
         scaling='',
@@ -128,7 +126,7 @@ def trees(societies_by_glottocode, langs, outdir, year, title):  # pragma: no co
 
 
 def languoids(api, langs, outdir):  # pragma: no cover
-    _Level = Level or api.languoid_levels
+    _Level = Level or api.languoid_levels  # noqa: N806
     with UnicodeWriter(outdir / 'csv' / 'glottolog.csv') as writer:
         writer.writerow([
             'id', 'name', 'family_id', 'family_name', 'iso_code', 'language_id', 'macroarea',

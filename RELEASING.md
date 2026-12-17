@@ -1,8 +1,6 @@
 
 # Releasing pydplace
 
-- Change version to the new version number in `pyproject.toml`
-
 - Do platform test:
   ```shell
   tox -r
@@ -12,7 +10,9 @@
   ```shell
   ruff check src/
   ```
-  
+
+- Change version to the new version number in `pyproject.toml`
+
 - Commit your change of the version number:
   ```shell
   git commit -a -m "release <VERSION>"
